@@ -2,10 +2,11 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-data/
-logs/*.jsonl
+/data/
+/logs/*.jsonl
 evals/results/*.json
 !evals/results/.gitkeep
 *.duckdb
 *.egg-info/
 .coverage
+.ruff_cache/
