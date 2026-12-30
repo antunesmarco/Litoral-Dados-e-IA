@@ -158,7 +158,7 @@ sequenceDiagram
   A-->>Ger: "Precisa de aprovação do gerente regional. Pedido APR-xxxx enviado."
   Apr->>DB: aprovar(APR-xxxx, por="Antunes")
   DB->>DB: status APROVADA, cria a promoção, auditoria
-  Note over P,DB: até 10% em produto não regulado a política devolve EXECUTADA e a promoção entra na hora;<br/>acima de 30% devolve REJEITADA_POLITICA e nada é gravado em promoções
+  Note over P,DB: até 10% em produto não regulado a política devolve EXECUTADA e a promoção entra na hora,<br/>acima de 30% devolve REJEITADA_POLITICA e nada é gravado em promoções
 ```
 
 ## 6. Diagrama de classes
