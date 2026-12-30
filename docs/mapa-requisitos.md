@@ -23,4 +23,5 @@
 | DIF-02 GenAI com visão de risco | guardrails, aprovação humana, ADR-0003 |
 | DIF-03 CI/CD e IaC | `azure-pipelines.yml`, `infra/terraform-aws/` |
 | DIF-04 Unity Catalog | `infra/databricks/unity_catalog.sql` |
+| Guardrails em duas camadas | `skills/` + `agent/skills.py` (orientação) e `guardrails.py`, `access.py`, `actions.py` (regras), ADR-0006 |
 | Human in the loop | `agent/actions.py`, `aprovacoes.py`, `config/regras_acoes.yaml`, `tests/test_human_in_the_loop.py` |

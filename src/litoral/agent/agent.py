@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 import duckdb
 
-from litoral.agent import guardrails
+from litoral.agent import guardrails, skills
 from litoral.agent.tools import TOOLS, describe_tools, run_tool
 from litoral.config import get_settings
 from litoral.llm.base import BudgetExceeded, TrackedLLM
@@ -24,7 +24,7 @@ from litoral.llm.registry import load_prompt
 from litoral.observability.logging import configure_logging, current_trace_id, get_logger, log_event, new_trace, span
 
 log = get_logger("agent")
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 
 @dataclass
@@ -34,6 +34,7 @@ class AgentResult:
     ferramentas: list[str] = field(default_factory=list)
     acoes: list[dict] = field(default_factory=list)
     bloqueio: str | None = None
+    skills: list[str] = field(default_factory=list)
     passos: int = 0
     custo_usd: float = 0.0
     trace_id: str = ""
@@ -45,15 +46,23 @@ class Agent:
         self.con, self.llm, self.max_steps = con, llm, max_steps
         self.prompt = load_prompt("agente", PROMPT_VERSION)
         ini, fim = con.execute("SELECT min(data), max(data) FROM gold.dim_data").fetchone()
-        self.system = self.prompt.system.format(data_inicio=ini, data_fim=fim, data_referencia=data_referencia,
-                                                ferramentas=describe_tools())
+        self._ctx = {"data_inicio": ini, "data_fim": fim, "data_referencia": data_referencia,
+                     "ferramentas": describe_tools(), "catalogo_skills": skills.catalogo()}
+
+    def system_for(self, pergunta: str) -> tuple[str, list]:
+        """Camada de orientação: o prompt leva as skills que a pergunta aciona."""
+        ativas = skills.selecionar(pergunta)
+        return self.prompt.system.format(skills_ativas=skills.render(ativas), **self._ctx), ativas
 
     def ask(self, pergunta: str) -> AgentResult:
         new_trace()
         res = AgentResult(pergunta=pergunta, resposta="", trace_id=current_trace_id())
         custo_inicial = self.llm.spent_usd
         with span(log, "agent.ask", provider=self.llm.provider, prompt_version=self.prompt.version) as sp:
-            v = guardrails.check_input(pergunta)
+            system, ativas = self.system_for(pergunta)          # camada de orientação (skills)
+            res.skills = [s.name for s in ativas]
+            sp.update(skills=[f"{s.name}@{s.version}" for s in ativas])
+            v = guardrails.check_input(pergunta)  # camada determinística: vale mesmo sem skill nenhuma
             if not v.permitido:
                 res.resposta, res.bloqueio = v.mensagem, v.categoria
                 sp.update(bloqueio=v.categoria)
@@ -63,7 +72,7 @@ class Agent:
             for passo in range(1, self.max_steps + 1):
                 res.passos = passo
                 try:
-                    resp = self.llm.complete(self.system, messages, prompt_name=self.prompt.name,
+                    resp = self.llm.complete(system, messages, prompt_name=self.prompt.name,
                                              prompt_version=self.prompt.version, max_tokens=600)
                 except BudgetExceeded as exc:
                     res.resposta, res.bloqueio = f"Parei para não passar do orçamento: {exc}", "orcamento"
@@ -126,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     agent = build_agent()
     r = agent.ask(" ".join(argv) or "Quais os 5 produtos mais vendidos em dezembro de 2026?")
     print("\n" + r.resposta + "\n")
-    print(json.dumps({"ferramentas": r.ferramentas, "acoes": [a.get("status") for a in r.acoes],
+    print(json.dumps({"skills": r.skills, "ferramentas": r.ferramentas, "acoes": [a.get("status") for a in r.acoes],
                       "bloqueio": r.bloqueio, "passos": r.passos, "custo_usd": r.custo_usd, "trace_id": r.trace_id},
                      ensure_ascii=False))
     agent.con.close()

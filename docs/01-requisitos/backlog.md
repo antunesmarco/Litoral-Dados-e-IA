@@ -48,10 +48,11 @@ Como time de cadastro, quero marca, concentração, forma, embalagem e categoria
 Como gerente de loja, quero perguntar em português como vão as vendas e os produtos mais vendidos.
 
 - O assistente só usa ferramentas com SQL parametrizado e papel `agente_ia` (só leitura da gold).
+- Guardrails em duas camadas: skills com as orientações (`skills/`) e regras determinísticas em código; cada skill aponta a regra que a garante.
 - Bloqueia prompt injection, pedido de dado pessoal e orientação médica.
 - Todo número da resposta precisa ter vindo de uma ferramenta.
 - Evals do agente: ferramenta certa em 90% e resposta certa em 90% dos casos; 100% dos bloqueios esperados.
-- Testes: `tests/test_agent.py`, `tests/test_guardrails.py`.
+- Testes: `tests/test_agent.py`, `tests/test_guardrails.py`, `tests/test_skills.py`.
 
 ### US-06 Assistente lança promoções com aprovação humana quando a regra exige (5 pontos)
 Como gerente de loja, quero pedir um desconto ao assistente; como diretor comercial, quero controle sobre descontos grandes e em medicamentos.

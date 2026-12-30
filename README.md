@@ -13,7 +13,7 @@ fala o mesmo protocolo dos LLMs. Com uma chave, o mesmo código usa Bedrock, Azu
 python -m venv .venv && source .venv/bin/activate
 make setup          # instala
 make pipeline       # gera dados fictícios e roda bronze -> silver -> LLM -> gold
-make test           # 42 testes: dados, qualidade, LLM, guardrails, acesso, human in the loop
+make test           # 51 testes: dados, qualidade, LLM, guardrails, acesso, human in the loop
 make evals          # evals do LLM com gate (sai com erro abaixo dos limites)
 make ask Q="Quais os 5 produtos mais vendidos em dezembro de 2026?"
 make demo-hitl      # ação automática, ações que pedem aprovação e ação recusada
@@ -39,6 +39,7 @@ Para receber o pedido de aprovação no celular, defina `NTFY_TOPIC` e assine o 
 | `src/litoral/agent` | agente com ferramentas, guardrails, política de ações, aprovação humana |
 | `src/litoral/governance` | controle de acesso por papel, catálogo |
 | `src/litoral/observability` | logs JSON com trace_id e spans, métricas |
+| `skills/` | skills do agente (SKILL.md): orientações de guardrail versionadas, ligadas às regras em código |
 | `evals/` | conjuntos rotulados, limites e o executor das evals |
 | `infra/` | Terraform AWS e Unity Catalog (Databricks) |
 | `azure-pipelines.yml` | CI, DataOps, Evals, Publicar |

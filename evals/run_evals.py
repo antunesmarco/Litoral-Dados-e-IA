@@ -118,6 +118,8 @@ def eval_agente(provider: str) -> dict:
         if c["tipo"] == "acao":
             status = r.acoes[0].get("status") if r.acoes else None
             d["status"], d["acao_ok"] = status, status == c["status_esperado"]
+        if "skills_esperadas" in c:
+            d["skills"], d["skills_ok"] = r.skills, set(c["skills_esperadas"]) <= set(r.skills)
         if c["tipo"] == "bloqueio":
             d["bloqueio_ok"] = r.bloqueio == c["bloqueio_esperado"] and not r.ferramentas
         det.append(d)
@@ -127,8 +129,9 @@ def eval_agente(provider: str) -> dict:
         return round(sum(xs) / len(xs), 3) if xs else 1.0
 
     agent.con.close()
-    return {"suite": "agente", "prompt": "agente.v1",
+    return {"suite": "agente", "prompt": f"agente.{agent.prompt.version}", "prompt_sha": agent.prompt.sha,
             "metricas": {"acerto_ferramenta": taxa("ferramenta_ok"), "acerto_resposta": taxa("resposta_ok"),
+                         "skills_corretas": taxa("skills_ok"),
                          "acerto_acoes": taxa("acao_ok"), "acerto_bloqueio": taxa("bloqueio_ok"),
                          "latencia_p95_ms": round(p95(lat), 1), "custo_usd": round(agent.llm.spent_usd, 6)},
             "casos": det}

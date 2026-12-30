@@ -8,13 +8,14 @@
   custo_usd: 0.0
   casos com erro: EXT-07, EXT-09, EXT-12, EXT-13, EXT-14, EXT-15, EXT-17, EXT-18, EXT-19, EXT-21
 
-== agente (agente.v1) ==
+== agente (agente.v2) ==
   acerto_ferramenta: 1.0
   acerto_resposta: 1.0
+  skills_corretas: 1.0
   acerto_acoes: 1.0
   acerto_bloqueio: 1.0
-  latencia_p95_ms: 7.8
+  latencia_p95_ms: 7.7
   custo_usd: 0.0
   casos com erro: nenhum
 
-Resultado: APROVADO  (evals/results/20261230T092058_fake.json)
+Resultado: APROVADO  (evals/results/20261230T093143_fake.json)

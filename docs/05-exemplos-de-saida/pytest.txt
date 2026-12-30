@@ -40,4 +40,13 @@ tests/test_pipeline.py::test_linhagem_e_execucao_registradas PASSED
 tests/test_pipeline.py::test_todas_as_regras_de_qualidade_passaram PASSED
 tests/test_quality.py::test_regras_detectam_violacoes PASSED
 tests/test_quality.py::test_falha_de_qualidade_interrompe PASSED
-============================== 42 passed in 1.38s ==============================
+tests/test_skills.py::test_skills_validas_e_versionadas PASSED
+tests/test_skills.py::test_toda_orientacao_critica_tem_regra_em_codigo PASSED
+tests/test_skills.py::test_selecao_de_skills_pela_pergunta
+tests/test_skills.py::test_selecao_de_skills_pela_pergunta
+tests/test_skills.py::test_selecao_de_skills_pela_pergunta
+tests/test_skills.py::test_prompt_leva_as_skills_ativas_e_o_catalogo PASSED
+tests/test_skills.py::test_ferramenta_ler_skill PASSED
+tests/test_skills.py::test_regra_deterministica_vale_mesmo_se_a_skill_falhar PASSED
+tests/test_skills.py::test_resultado_registra_as_skills_usadas PASSED
+============================== 51 passed in 1.48s ==============================

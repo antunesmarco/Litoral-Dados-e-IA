@@ -16,3 +16,5 @@ Guardrails de entrada (injeção, PII, orientação médica) e de saída (PII, n
 - Mudar alçada é editar um YAML revisado em PR, não reescrever prompt.
 - Os guardrails por expressão regular são uma primeira camada; em produção somam-se um classificador
   (por exemplo, Bedrock Guardrails ou Azure AI Content Safety) e testes adversariais nas evals.
+
+Atualizado pelo ADR-0006: as orientações ao modelo ficam em skills, e as regras deste ADR são a camada determinística.

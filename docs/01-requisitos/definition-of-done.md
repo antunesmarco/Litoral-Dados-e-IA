@@ -13,7 +13,7 @@
 
 ## Para entregas de IA
 - Evals acima de `evals/thresholds.yaml`, com resultado publicado no pipeline.
-- Guardrails cobertos por testes, incluindo casos adversariais.
+- Guardrails cobertos por testes, incluindo casos adversariais; skill nova ou alterada aponta a regra de código que a garante.
 - Custo por execução estimado e orçamento configurado.
 - Versão do prompt registrada e changelog preenchido.
 - Ações com efeito no negócio passam pela política e têm aprovação humana onde a regra exige.

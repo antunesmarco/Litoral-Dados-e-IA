@@ -4,6 +4,8 @@ Sistema: lakehouse de vendas e catálogo da Rede Farmácias Litoral (cliente fic
 catálogo por LLM e um assistente de IA para gerentes de loja que consulta vendas e lança promoções, com
 aprovação humana quando uma regra de negócio exige.
 
+Os guardrails têm duas camadas (ADR-0006): skills com orientações ao modelo e regras determinísticas em código.
+
 Os diagramas estão em Mermaid, que o Azure DevOps Wiki e o GitHub desenham direto do Markdown.
 
 ## 1. Diagrama de contexto
@@ -52,11 +54,13 @@ flowchart LR
   end
   subgraph Assistente["Assistente (agent/)"]
     A["agent.py<br/>laço de ferramentas"]
-    GR["guardrails.py<br/>entrada, execução, saída"]
+    GR["guardrails.py<br/>regras determinísticas:<br/>entrada, execução, saída"]
+    SK["skills.py + skills/*/SKILL.md<br/>orientações ao modelo"]
     T["tools.py<br/>SQL parametrizado"]
     P["actions.py<br/>política + aprovação humana"]
     W["aprovacoes.py<br/>CLI e tela web"]
     A --> GR
+    A --> SK
     A --> T --> P
     W --> P
   end
@@ -115,9 +119,10 @@ sequenceDiagram
   participant AC as Controle de acesso
   participant GD as gold
   Ger->>A: "Quanto vendeu a loja L001 em dezembro?"
-  A->>GR: check_input
+  A->>A: seleciona skills (segurança, respostas com dados)
+  A->>GR: check_input (regra determinística)
   GR-->>A: permitido
-  A->>LLM: system prompt + ferramentas + pergunta
+  A->>LLM: system prompt + skills + ferramentas + pergunta
   LLM-->>A: {"acao":"ferramenta","ferramenta":"vendas_por_periodo",...}
   A->>T: argumentos validados (Pydantic)
   T->>AC: SELECT parametrizado com papel agente_ia
@@ -207,6 +212,14 @@ classDiagram
     +check_input(texto) Veredito
     +check_output(resposta, observacoes) Veredito
   }
+  class Skill {
+    +name
+    +version
+    +gatilhos
+    +regras_deterministicas
+  }
+  Agent ..> Skill : carrega conforme a pergunta
+  Skill ..> Guardrails : garantida por
   class Politica {
     +avaliar_desconto(percentual, categoria) Decisao
   }

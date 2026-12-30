@@ -134,7 +134,8 @@ def responder_agente(messages: list[dict]) -> dict:
     if "desconto" in norm:
         pct = re.search(r"(\d+(?:[.,]\d+)?)\s?%", pergunta)
         prod = re.search(r"desconto (?:no|na|nos|nas|em|para o|para a|do|da)\s+(.+?)"
-                         r"(?:\s+na loja|\s+em toda|\s+na rede|\s+por\b|\s+para\b|[?.!]|$)", pergunta, re.I)
+                         r"(?:\s+na loja|\s+em toda|\s+na rede|\s+por\b|\s+para\b"
+                         r"|\s+dividid|\s+e depois|[?.!,]|$)", pergunta, re.I)
         args = {"produto": prod.group(1).strip() if prod else "", "percentual": float(pct.group(1).replace(",", "."))
                 if pct else 0.0, "motivo": "pedido do gerente pelo assistente"}
         if loja:

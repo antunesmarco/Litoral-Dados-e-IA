@@ -10,7 +10,7 @@ from typing import Any, Callable
 import duckdb
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from litoral.agent import actions
+from litoral.agent import actions, skills
 from litoral.governance.access import query
 
 ROLE = "agente_ia"
@@ -38,6 +38,10 @@ class TopArgs(Periodo):
 
 class BuscaArgs(BaseModel):
     termo: str = Field(min_length=2, max_length=60)
+
+
+class SkillArgs(BaseModel):
+    nome: str = Field(min_length=2, max_length=60)
 
 
 class DescontoArgs(BaseModel):
@@ -106,6 +110,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          vendas_por_periodo),
     Tool("top_produtos", "Produtos mais vendidos num período, opcionalmente por categoria.", TopArgs, top_produtos),
     Tool("buscar_produto", "Procura produtos no catálogo por nome ou SKU.", BuscaArgs, buscar_produto),
+    Tool("ler_skill", "Carrega as orientações completas de uma skill do catálogo.", SkillArgs,
+         lambda con, a: skills.ler_skill(a.nome)),
     Tool("aplicar_desconto", "Aplica desconto percentual num produto, na rede ou numa loja. "
          "Pode exigir aprovação humana conforme a política.", DescontoArgs, aplicar_desconto, efeito=True),
 ]}
