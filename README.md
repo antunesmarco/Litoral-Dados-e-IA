@@ -10,8 +10,7 @@ fala o mesmo protocolo dos LLMs. Com uma chave, o mesmo código usa Bedrock, Azu
 ## Como rodar
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-make setup          # instala
+make setup          # cria o .venv com python3 e instala (no Ubuntu: sudo apt install python3-venv make)
 make pipeline       # gera dados fictícios e roda bronze -> silver -> LLM -> gold
 make test           # 51 testes: dados, qualidade, LLM, guardrails, acesso, human in the loop
 make evals          # evals do LLM com gate (sai com erro abaixo dos limites)

@@ -1,8 +1,11 @@
 # Atalhos. Todos rodam offline com o LLM simulado (LLM_PROVIDER=fake) se nenhuma variável for definida.
-PY ?= python
+# Usa o ambiente virtual .venv, criado pelo make setup com o python3 da máquina.
+VENV ?= .venv
+PY ?= $(VENV)/bin/python
 DATA_DATE ?= 2026-12-29
 
-setup:            ## instala o projeto e as ferramentas de desenvolvimento
+setup:            ## cria o .venv e instala o projeto e as ferramentas de desenvolvimento
+	test -x $(PY) || python3 -m venv $(VENV)
 	$(PY) -m pip install -e ".[dev]"
 
 data:             ## gera os arquivos de origem fictícios em data/landing
@@ -24,7 +27,7 @@ catalog:          ## gera docs/03-operacao/catalogo.md a partir dos contratos
 	$(PY) -m litoral.governance.catalog
 
 lint:
-	ruff check src tests evals && bandit -q -c pyproject.toml -r src
+	$(PY) -m ruff check src tests evals && $(PY) -m bandit -q -c pyproject.toml -r src
 
 .PHONY: setup data pipeline test evals ask catalog lint
 
