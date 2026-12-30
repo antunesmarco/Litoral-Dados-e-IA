@@ -1,0 +1,40 @@
+# Contratos da camada gold (modelo dimensional em estrela, consumo por BI e pelo assistente de IA).
+tables:
+  gold.dim_loja:
+    owner: time-dados@litoral.example
+    description: Dimensão de lojas.
+    columns:
+      loja_key: {type: INTEGER, nullable: false, unique: true}
+      loja_id: {type: VARCHAR, nullable: false, unique: true}
+      nome: {type: VARCHAR, nullable: false}
+      cidade: {type: VARCHAR, nullable: false}
+      regiao: {type: VARCHAR, nullable: false}
+    volume: {min_rows: 1, max_rows: 1000}
+  gold.dim_produto:
+    owner: time-dados@litoral.example
+    description: Dimensão de produtos com os atributos enriquecidos.
+    columns:
+      produto_key: {type: INTEGER, nullable: false, unique: true}
+      sku: {type: VARCHAR, nullable: false, unique: true}
+      produto: {type: VARCHAR, nullable: false}
+      marca: {type: VARCHAR, nullable: false}
+      categoria: {type: VARCHAR, nullable: false}
+    volume: {min_rows: 1, max_rows: 100000}
+  gold.dim_data:
+    owner: time-dados@litoral.example
+    description: Dimensão de calendário.
+    columns:
+      data_key: {type: INTEGER, nullable: false, unique: true}
+      data: {type: DATE, nullable: false, unique: true}
+    volume: {min_rows: 1, max_rows: 100000}
+  gold.fato_vendas:
+    owner: time-dados@litoral.example
+    description: Fato de vendas no grão de item vendido, sem dados pessoais.
+    columns:
+      venda_id: {type: VARCHAR, nullable: false, unique: true}
+      data_key: {type: INTEGER, nullable: false, references: gold.dim_data.data_key}
+      loja_key: {type: INTEGER, nullable: false, references: gold.dim_loja.loja_key}
+      produto_key: {type: INTEGER, nullable: false, references: gold.dim_produto.produto_key}
+      quantidade: {type: INTEGER, nullable: false, min: 1}
+      receita: {type: DOUBLE, nullable: false, min: 0}
+    volume: {min_rows: 100, max_rows: 5000000}

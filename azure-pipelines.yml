@@ -1,0 +1,107 @@
+# Esteira de CI/CD de dados e IA (Azure Pipelines).
+# PR: lint, segurança, testes de unidade/dados/guardrails, pipeline de ponta a ponta e evals com a linha de base.
+# main: tudo isso + evals com o LLM real (gate de qualidade) + publicação do pacote no Azure Artifacts.
+trigger:
+  branches: {include: [main]}
+pr:
+  branches: {include: [main]}
+
+variables:
+  - group: litoral-llm            # LLM_PROVIDER, LLM_MODEL e as chaves, vindos do Key Vault
+  - name: PYTHON_VERSION
+    value: "3.12"
+
+stages:
+  - stage: CI
+    displayName: Qualidade de código e testes
+    jobs:
+      - job: testes
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(PYTHON_VERSION)}
+          - script: pip install -e ".[dev]"
+            displayName: Instalar
+          - script: ruff check src tests evals
+            displayName: Lint (ruff)
+          - script: bandit -q -c pyproject.toml -r src
+            displayName: Segurança do código (bandit)
+          - script: pytest --junitxml=test-results.xml --cov=litoral --cov-report=xml
+            displayName: Testes (unidade, dados, guardrails, human in the loop)
+            env: {LLM_PROVIDER: fake}
+          - task: PublishTestResults@2
+            displayName: Publicar resultados (aparecem em Test Plans e no dashboard)
+            condition: always()
+            inputs: {testResultsFiles: test-results.xml, testRunTitle: "Testes $(Build.BuildNumber)"}
+          - task: PublishCodeCoverageResults@2
+            inputs: {summaryFileLocation: coverage.xml}
+
+  - stage: DataOps
+    displayName: Pipeline de dados de ponta a ponta
+    dependsOn: CI
+    jobs:
+      - job: pipeline
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(PYTHON_VERSION)}
+          - script: pip install -e . && python -m litoral.data.generate
+            displayName: Dados de exemplo
+          - script: python -m litoral.pipeline.orchestrator --data-date 2026-12-29
+            displayName: bronze -> silver -> LLM -> gold com qualidade, linhagem e SLA
+            env: {LLM_PROVIDER: fake}
+          - script: python -m litoral.governance.catalog
+            displayName: Catálogo e linhagem
+          - publish: data/lineage.json
+            artifact: linhagem
+          - publish: logs
+            artifact: logs-execucao
+
+  - stage: Evals
+    displayName: Evals do LLM (gate)
+    dependsOn: CI
+    jobs:
+      - job: baseline
+        displayName: Linha de base (sem custo, em todo PR)
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(PYTHON_VERSION)}
+          - script: pip install -e . && python -m evals.run_evals --provider fake
+            displayName: Evals com a linha de base
+          - publish: evals/results
+            artifact: evals-baseline
+      - job: llm
+        displayName: LLM real (só na main)
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(PYTHON_VERSION)}
+          - script: pip install -e ".[anthropic,openai,bedrock]" && python -m evals.run_evals
+            displayName: Evals com o modelo configurado (falha abaixo de evals/thresholds.yaml)
+            env:
+              LLM_PROVIDER: $(LLM_PROVIDER)
+              LLM_MODEL: $(LLM_MODEL)
+              ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
+              AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+              AZURE_OPENAI_API_KEY: $(AZURE_OPENAI_API_KEY)
+          - publish: evals/results
+            artifact: evals-llm
+
+  - stage: Publicar
+    displayName: Publicar pacote
+    dependsOn: [DataOps, Evals]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: artifacts
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(PYTHON_VERSION)}
+          - script: pip install build twine && python -m build
+            displayName: Gerar wheel
+          - task: TwineAuthenticate@1
+            inputs: {artifactFeed: litoral/litoral-python}
+          - script: twine upload -r litoral-python --config-file $(PYPIRC_PATH) dist/*
+            displayName: Publicar no Azure Artifacts

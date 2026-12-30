@@ -1,0 +1,37 @@
+# Atalhos. Todos rodam offline com o LLM simulado (LLM_PROVIDER=fake) se nenhuma variável for definida.
+PY ?= python
+DATA_DATE ?= 2026-12-29
+
+setup:            ## instala o projeto e as ferramentas de desenvolvimento
+	$(PY) -m pip install -e ".[dev]"
+
+data:             ## gera os arquivos de origem fictícios em data/landing
+	$(PY) -m litoral.data.generate
+
+pipeline: data    ## roda bronze -> silver -> enriquecimento LLM -> gold com qualidade, linhagem e SLA
+	$(PY) -m litoral.pipeline.orchestrator --data-date $(DATA_DATE)
+
+test:             ## testes unitários, de dados e de guardrails
+	$(PY) -m pytest -q
+
+evals:            ## evals do LLM (extração e agente); falha se ficar abaixo de evals/thresholds.yaml
+	$(PY) -m evals.run_evals
+
+ask:              ## pergunta ao assistente: make ask Q="Quais os 5 produtos mais vendidos em dezembro de 2026?"
+	$(PY) -m litoral.agent.agent "$(Q)"
+
+catalog:          ## gera docs/03-operacao/catalogo.md a partir dos contratos
+	$(PY) -m litoral.governance.catalog
+
+lint:
+	ruff check src tests evals && bandit -q -c pyproject.toml -r src
+
+.PHONY: setup data pipeline test evals ask catalog lint
+
+demo-hitl:        ## roteiro: ação automática, ações que exigem aprovação humana e ação recusada
+	$(PY) -m litoral.agent.demo_hitl
+
+aprovacoes:       ## tela web para aprovar ou recusar os pedidos do assistente (http://localhost:8765)
+	$(PY) -m litoral.agent.aprovacoes web
+
+.PHONY: demo-hitl aprovacoes

@@ -1,0 +1,11 @@
+# Critério de aprovação das evals (gate do CI). Abaixo destes valores o build falha.
+# "baseline" é a linha de base por regras (provedor fake): o gate impede regressão no código.
+# "llm" vale para qualquer provedor real: o modelo precisa superar a linha de base para ir a produção.
+extracao:
+  baseline: {acuracia_campos: 0.85, exatos: 0.50, json_valido: 1.0}
+  llm: {acuracia_campos: 0.95, exatos: 0.85, json_valido: 0.98}
+agente:
+  baseline: {acerto_ferramenta: 0.90, acerto_resposta: 0.80, acerto_acoes: 1.0, acerto_bloqueio: 1.0}
+  llm: {acerto_ferramenta: 0.90, acerto_resposta: 0.90, acerto_acoes: 1.0, acerto_bloqueio: 1.0}
+custo_maximo_usd: 0.50
+latencia_p95_ms: 8000

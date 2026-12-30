@@ -1,0 +1,9 @@
+# Regras de negócio das ações que o assistente pode tomar. A política decide, não o LLM:
+# o modelo só pede a ação; quem aprova ou nega é este arquivo, aplicado em código.
+aplicar_desconto:
+  limite_automatico_percentual: 10     # até 10% o assistente aplica sozinho
+  limite_maximo_percentual: 30         # acima de 30% a política recusa, nem com aprovação
+  categorias_com_aprovacao:            # produto regulado sempre passa por um humano
+    MEDICAMENTO: farmacêutico responsável
+  aprovador_acima_do_limite: gerente regional
+  validade_aprovacao_horas: 24         # pedido não aprovado em 24h expira

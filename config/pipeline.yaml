@@ -1,0 +1,10 @@
+# Parâmetros operacionais do pipeline (SLA, volumetria por lote, tolerância a falhas do LLM).
+sla:
+  max_duration_seconds: 300        # SLA de carga: a execução diária tem de terminar em até 5 minutos
+  deadline_local_time: "06:00"     # horário em que a gold precisa estar pronta para as lojas
+volume_por_arquivo_vendas: {min_rows: 20, max_rows: 500}
+enriquecimento:
+  prompt: extracao_atributos
+  prompt_version: v2
+  max_falhas_percentual: 10        # acima disso o pipeline falha; abaixo, os itens vão para quarentena
+retries: {tentativas: 3, espera_inicial_s: 0.5}

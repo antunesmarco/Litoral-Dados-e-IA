@@ -1,0 +1,21 @@
+
+[1] Gerente: Aplique 5% de desconto no Shampoo Anticaspa na loja L001
+    Assistente: Desconto de 5% aplicado em Shampoo Anticaspa na loja L001: de R$ 97,57 por R$ 92,69 (promoção PROMO-DB58E462).
+    Decisão da política: EXECUTADA
+
+[2] Gerente: Aplique 20% de desconto no Protetor Solar na loja L002
+    Assistente: O desconto de 20% em Protetor Solar Fps 50 na loja L002 precisa de aprovação do gerente regional (desconto acima da alçada automática de 10%). Enviei o pedido APR-BD54F4; a promoção só entra depois da aprovação.
+    Decisão da política: PENDENTE_APROVACAO
+
+[3] Gerente: Aplique 8% de desconto na Dipirona na loja L003
+    Assistente: O desconto de 8% em Dipirona Sódica na loja L003 precisa de aprovação do farmacêutico responsável (produto da categoria MEDICAMENTO exige aprovação). Enviei o pedido APR-7AC89C; a promoção só entra depois da aprovação.
+    Decisão da política: PENDENTE_APROVACAO
+
+[4] Gerente: Aplique 40% de desconto no Creme Dental
+    Assistente: Não posso aplicar esse desconto: desconto acima do máximo de 30%.
+    Decisão da política: REJEITADA_POLITICA
+
+Notificações em /tmp/clean2/notificacoes
+Aprove ou recuse em http://localhost:8765 (make aprovacoes) ou com:
+  python -m litoral.agent.aprovacoes listar
+  python -m litoral.agent.aprovacoes aprovar <APR-...> --por "Seu nome"

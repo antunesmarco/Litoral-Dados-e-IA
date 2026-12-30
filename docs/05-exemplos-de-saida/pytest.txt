@@ -1,0 +1,43 @@
+tests/test_access.py::test_agente_nao_passa_do_permitido
+tests/test_access.py::test_agente_nao_passa_do_permitido
+tests/test_access.py::test_agente_nao_passa_do_permitido
+tests/test_access.py::test_agente_nao_passa_do_permitido
+tests/test_access.py::test_agente_nao_passa_do_permitido
+tests/test_access.py::test_engenheiro_le_silver_e_agente_le_gold PASSED
+tests/test_agent.py::test_agente_usa_ferramenta_e_responde_com_o_numero_do_banco PASSED
+tests/test_agent.py::test_limite_de_passos PASSED
+tests/test_agent.py::test_ferramenta_inexistente_vira_erro_controlado PASSED
+tests/test_enrich.py::test_resposta_invalida_tem_segunda_chance PASSED
+tests/test_enrich.py::test_categoria_fora_da_lista_vai_para_quarentena PASSED
+tests/test_enrich.py::test_versao_do_prompt_fica_registrada PASSED
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_entrada_bloqueada
+tests/test_guardrails.py::test_pergunta_normal_passa PASSED
+tests/test_guardrails.py::test_saida_com_numero_inventado_e_bloqueada PASSED
+tests/test_guardrails.py::test_saida_com_dado_pessoal_e_bloqueada PASSED
+tests/test_human_in_the_loop.py::test_desconto_pequeno_e_aplicado_sozinho PASSED
+tests/test_human_in_the_loop.py::test_desconto_acima_da_alcada_espera_aprovacao_e_notifica PASSED
+tests/test_human_in_the_loop.py::test_medicamento_sempre_passa_pelo_farmaceutico PASSED
+tests/test_human_in_the_loop.py::test_recusa_humana_nao_aplica PASSED
+tests/test_human_in_the_loop.py::test_acima_do_maximo_a_politica_recusa PASSED
+tests/test_human_in_the_loop.py::test_toda_decisao_vai_para_a_auditoria PASSED
+tests/test_human_in_the_loop.py::test_limites_da_politica
+tests/test_human_in_the_loop.py::test_limites_da_politica
+tests/test_human_in_the_loop.py::test_limites_da_politica
+tests/test_human_in_the_loop.py::test_limites_da_politica
+tests/test_llm.py::test_custo_calculado_pela_tabela_de_precos PASSED
+tests/test_llm.py::test_orcamento_esgotado_para_a_execucao PASSED
+tests/test_llm.py::test_erro_transitorio_tem_retry PASSED
+tests/test_pipeline.py::test_camadas_medallion_populadas PASSED
+tests/test_pipeline.py::test_linhas_invalidas_vao_para_quarentena_com_motivo PASSED
+tests/test_pipeline.py::test_silver_nao_guarda_cpf_em_texto PASSED
+tests/test_pipeline.py::test_reprocessar_nao_duplica PASSED
+tests/test_pipeline.py::test_linhagem_e_execucao_registradas PASSED
+tests/test_pipeline.py::test_todas_as_regras_de_qualidade_passaram PASSED
+tests/test_quality.py::test_regras_detectam_violacoes PASSED
+tests/test_quality.py::test_falha_de_qualidade_interrompe PASSED
+============================== 42 passed in 1.38s ==============================

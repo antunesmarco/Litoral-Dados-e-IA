@@ -1,0 +1,13 @@
+{
+  "aprovacao_id": "APR-BD54F4",
+  "status": "APROVADA",
+  "sku": "SKU1013",
+  "produto": "Protetor Solar Fps 50",
+  "categoria": "DERMOCOSMETICO",
+  "loja_id": "L002",
+  "percentual": 20.0,
+  "preco_original": 38.22,
+  "motivo": "pedido do gerente pelo assistente",
+  "promocao_id": "PROMO-FF47908B",
+  "preco_promocional": 30.58
+}

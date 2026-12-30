@@ -1,0 +1,13 @@
+# Controle de acesso por papel (RBAC). Em produção vira GRANT no Unity Catalog, Purview
+# ou Lake Formation (ver infra/). Colunas PII só aparecem para quem tem pii: true.
+roles:
+  engenheiro_dados:
+    schemas: [bronze, silver, gold, ops]
+    pii: true
+  analista_negocio:
+    schemas: [gold]
+    pii: false
+  agente_ia:
+    # o assistente só lê a camada gold, que não tem dado pessoal, e só com SELECT
+    schemas: [gold]
+    pii: false

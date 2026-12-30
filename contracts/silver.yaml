@@ -1,0 +1,47 @@
+# Contratos de dados da camada silver: esquema, regras de qualidade, dono e classificação.
+# Os testes de qualidade, o catálogo e a política de acesso são gerados a partir deste arquivo.
+tables:
+  silver.lojas:
+    owner: time-dados@litoral.example
+    description: Cadastro de lojas padronizado.
+    columns:
+      loja_id: {type: VARCHAR, nullable: false, unique: true}
+      nome: {type: VARCHAR, nullable: false}
+      cidade: {type: VARCHAR, nullable: false}
+      uf: {type: VARCHAR, nullable: false, accepted_values: [SC, PR, RS]}
+      regiao: {type: VARCHAR, nullable: false}
+      gerente_email: {type: VARCHAR, nullable: true, pii: true}
+    volume: {min_rows: 1, max_rows: 1000}
+  silver.produtos:
+    owner: time-dados@litoral.example
+    description: Cadastro de produtos deduplicado por SKU, com descrição limpa.
+    columns:
+      sku: {type: VARCHAR, nullable: false, unique: true}
+      descricao: {type: VARCHAR, nullable: false}
+      preco: {type: DOUBLE, nullable: true, min: 0}
+      fornecedor: {type: VARCHAR, nullable: false}
+    volume: {min_rows: 1, max_rows: 100000}
+  silver.produtos_atributos:
+    owner: time-dados@litoral.example
+    description: Atributos extraídos da descrição por LLM, validados pelo esquema ProdutoAtributos.
+    columns:
+      sku: {type: VARCHAR, nullable: false, unique: true}
+      produto: {type: VARCHAR, nullable: false}
+      marca: {type: VARCHAR, nullable: false}
+      categoria: {type: VARCHAR, nullable: false,
+                  accepted_values: [MEDICAMENTO, SUPLEMENTO, DERMOCOSMETICO, HIGIENE, INFANTIL]}
+      prompt_version: {type: VARCHAR, nullable: false}
+    volume: {min_rows: 1, max_rows: 100000}
+  silver.vendas:
+    owner: time-dados@litoral.example
+    description: Vendas do PDV tipadas e deduplicadas; CPF pseudonimizado com hash e sal.
+    columns:
+      venda_id: {type: VARCHAR, nullable: false, unique: true}
+      data_hora: {type: TIMESTAMP, nullable: false}
+      loja_id: {type: VARCHAR, nullable: false}
+      sku: {type: VARCHAR, nullable: false}
+      quantidade: {type: INTEGER, nullable: false, min: 1}
+      valor_unitario: {type: DOUBLE, nullable: false, min: 0}
+      cliente_hash: {type: VARCHAR, nullable: true, pii: pseudonimizado}
+    volume: {min_rows: 100, max_rows: 5000000}
+    freshness: {column: data_hora, max_delay_days: 1}

@@ -1,0 +1,12 @@
+# Preço por milhão de tokens, em dólares, por provedor e modelo. Preencha com a tabela do provedor.
+# O custo de cada chamada vai para o log e para o relatório de execução; o orçamento fica em LLM_BUDGET_USD.
+fake:
+  default: {input: 0.0, output: 0.0}
+anthropic:
+  default: {input: 3.00, output: 15.00}
+openai:
+  default: {input: 2.50, output: 10.00}
+azure_openai:
+  default: {input: 2.50, output: 10.00}
+bedrock:
+  default: {input: 3.00, output: 15.00}

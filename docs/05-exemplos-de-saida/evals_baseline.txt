@@ -1,0 +1,20 @@
+
+== extracao (extracao_atributos.v2) ==
+  acuracia_campos: 0.935
+  exatos: 0.583
+  json_valido: 1.0
+  por_campo: {'produto': 0.958, 'marca': 1.0, 'concentracao': 1.0, 'forma': 0.667, 'quantidade': 1.0, 'unidade': 1.0, 'categoria': 0.917}
+  latencia_p95_ms: 0.2
+  custo_usd: 0.0
+  casos com erro: EXT-07, EXT-09, EXT-12, EXT-13, EXT-14, EXT-15, EXT-17, EXT-18, EXT-19, EXT-21
+
+== agente (agente.v1) ==
+  acerto_ferramenta: 1.0
+  acerto_resposta: 1.0
+  acerto_acoes: 1.0
+  acerto_bloqueio: 1.0
+  latencia_p95_ms: 7.8
+  custo_usd: 0.0
+  casos com erro: nenhum
+
+Resultado: APROVADO  (evals/results/20261230T092058_fake.json)

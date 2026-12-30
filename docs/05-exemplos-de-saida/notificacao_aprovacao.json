@@ -1,0 +1,16 @@
+{
+  "tipo": "aprovacao",
+  "titulo": "Aprovação necessária: APR-BD54F4",
+  "mensagem": "O assistente pediu 20% de desconto em Protetor Solar Fps 50 na loja L002. Regra: desconto acima da alçada automática de 10%. Aprovador: gerente regional. Aprove ou recuse em http://localhost:8765 ou com 'python -m litoral.agent.aprovacoes aprovar APR-BD54F4 --por <seu nome>'.",
+  "dados": {
+    "aprovacao_id": "APR-BD54F4",
+    "sku": "SKU1013",
+    "produto": "Protetor Solar Fps 50",
+    "categoria": "DERMOCOSMETICO",
+    "loja_id": "L002",
+    "percentual": 20.0,
+    "preco_original": 38.22,
+    "motivo": "pedido do gerente pelo assistente"
+  },
+  "criado_em": "2026-12-30T09:20:50.860823+00:00"
+}
