@@ -1,0 +1,44 @@
+# docker compose up -d aprovacoes  ->  prepara os dados, roda o roteiro e abre http://localhost:8765
+# docker compose run --rm app test | evals | lint | listar | ask "Quais os 5 produtos mais vendidos em dezembro de 2026?"
+x-litoral: &litoral
+  build:
+    context: .
+    args:
+      EXTRAS: ${EXTRAS:-dev}
+  image: litoral-dados-ia:local
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - dados:/app/data
+    - logs:/app/logs
+
+services:
+  preparar:           # roda uma vez: gera os dados, pipeline bronze -> gold e o roteiro de aprovação humana
+    <<: *litoral
+    command: ["demo"]
+
+  aprovacoes:         # tela web do human in the loop
+    <<: *litoral
+    command: ["aprovacoes"]
+    ports:
+      - "8765:8765"
+    depends_on:
+      preparar:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  app:                # comandos avulsos: docker compose run --rm app <alvo do Makefile>
+    <<: *litoral
+    profiles: ["cli"]
+    command: ["test"]
+
+volumes:
+  dados:
+  logs:

@@ -34,4 +34,18 @@ demo-hitl:        ## roteiro: ação automática, ações que exigem aprovação
 aprovacoes:       ## tela web para aprovar ou recusar os pedidos do assistente (http://localhost:8765)
 	$(PY) -m litoral.agent.aprovacoes web
 
-.PHONY: demo-hitl aprovacoes
+demo: pipeline demo-hitl   ## pipeline completo e o roteiro de aprovação humana
+
+.PHONY: demo-hitl aprovacoes demo
+
+# --- Docker -------------------------------------------------------------------------------------------
+docker-build:     ## constrói a imagem litoral-dados-ia
+	docker compose build
+
+docker-up:        ## roda o pipeline e o roteiro, e deixa a tela de aprovações em http://localhost:8765
+	docker compose up -d aprovacoes && docker compose logs preparar
+
+docker-down:      ## para os contêineres (os dados ficam no volume; use docker compose down -v para apagar)
+	docker compose down
+
+.PHONY: docker-build docker-up docker-down

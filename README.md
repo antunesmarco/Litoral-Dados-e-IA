@@ -24,6 +24,30 @@ Para usar um LLM de verdade, copie `.env.example` para `.env`, defina `LLM_PROVI
 instale o extra do provedor (`pip install -e ".[anthropic]"`, `".[openai]"` ou `".[bedrock]"`).
 Para receber o pedido de aprovação no celular, defina `NTFY_TOPIC` e assine o mesmo tópico no app ntfy.
 
+## Rodar com Docker
+
+Precisa só do Docker (com o Compose). Tudo roda offline, com o LLM simulado.
+
+```bash
+docker compose up -d --build aprovacoes   # gera os dados, roda o pipeline e o roteiro, e abre a tela
+docker compose logs preparar              # mostra o roteiro: ação automática, duas pendentes e uma recusada
+```
+
+A tela de aprovações fica em http://localhost:8765. Outros comandos rodam num contêiner avulso:
+
+```bash
+docker compose run --rm app test     # 51 testes
+docker compose run --rm app evals    # evals com os limites de evals/thresholds.yaml
+docker compose run --rm app lint     # ruff e bandit
+docker compose run --rm app listar   # pedidos de aprovação
+docker compose run --rm app ask "Quais os 5 produtos mais vendidos em dezembro de 2026?"
+docker compose down -v               # para tudo e apaga os volumes de dados e logs
+```
+
+Para um modelo real, crie o `.env` a partir do `.env.example` com `LLM_PROVIDER`, `LLM_MODEL` e a chave, e
+construa com o SDK do provedor: `EXTRAS=dev,anthropic docker compose build` (ou `openai`, `bedrock`).
+A chave entra pelo `.env` na hora de rodar e nunca fica na imagem.
+
 ## Mapa do repositório
 
 | Pasta | O que tem |
@@ -39,6 +63,7 @@ Para receber o pedido de aprovação no celular, defina `NTFY_TOPIC` e assine o 
 | `src/litoral/agent` | agente com ferramentas, guardrails, política de ações, aprovação humana |
 | `src/litoral/governance` | controle de acesso por papel, catálogo |
 | `src/litoral/observability` | logs JSON com trace_id e spans, métricas |
+| `Dockerfile`, `docker-compose.yml`, `docker/` | imagem e serviços: preparar (pipeline e roteiro), aprovacoes (tela web) e app (comandos) |
 | `skills/` | skills do agente (SKILL.md): orientações de guardrail versionadas, ligadas às regras em código |
 | `evals/` | conjuntos rotulados, limites e o executor das evals |
 | `infra/` | Terraform AWS e Unity Catalog (Databricks) |

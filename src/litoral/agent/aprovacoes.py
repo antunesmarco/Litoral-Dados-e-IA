@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
@@ -99,11 +100,13 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--por", required=True)
         sp.add_argument("--comentario", default="")
     w = sub.add_parser("web")
-    w.add_argument("--porta", type=int, default=8765)
+    w.add_argument("--porta", type=int, default=int(os.getenv("LITORAL_PORT", "8765")))
+    w.add_argument("--host", default=os.getenv("LITORAL_HOST", "127.0.0.1"),
+                   help="127.0.0.1 na máquina; 0.0.0.0 dentro do contêiner, para a porta publicada funcionar")
     a = p.parse_args(argv)
     if a.cmd == "web":
         print(f"Tela de aprovações em http://localhost:{a.porta} (Ctrl+C para sair)")
-        HTTPServer(("127.0.0.1", a.porta), Handler).serve_forever()
+        HTTPServer((a.host, a.porta), Handler).serve_forever()
         return 0
     con = _con()
     try:
